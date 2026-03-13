@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>J I Serviços</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+
+body{
+font-family:Arial;
+background:#e9edf3;
+margin:0;
+}
+
+header{
+background:#0b3d91;
+color:white;
+text-align:center;
+padding:25px;
+font-size:28px;
+font-weight:bold;
+}
+
+.sub{
+font-size:16px;
+opacity:0.9;
+}
+
+.container{
+padding:20px;
+}
+
+.card{
+background:white;
+padding:20px;
+border-radius:12px;
+box-shadow:0 4px 12px rgba(0,0,0,0.15);
+margin-bottom:20px;
+}
+
+input,select{
+width:100%;
+padding:14px;
+margin-top:12px;
+border-radius:8px;
+border:1px solid #ccc;
+font-size:18px;
+}
+
+button{
+width:100%;
+padding:16px;
+margin-top:14px;
+border:none;
+border-radius:8px;
+font-size:18px;
+font-weight:bold;
+}
+
+.add{
+background:#0b3d91;
+color:white;
+}
+
+.whatsapp{
+background:#25d366;
+color:white;
+}
+
+.pdf{
+background:#e53935;
+color:white;
+}
+
+.servico{
+background:#f4f6fa;
+padding:14px;
+border-radius:8px;
+margin-top:10px;
+font-size:16px;
+}
+
+.total{
+font-size:26px;
+font-weight:bold;
+text-align:right;
+margin-top:15px;
+color:#0b3d91;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+J I SERVIÇOS
+
+<div class="sub">
+Refrigeração • Elétrica • Hidráulica • Drywall
+</div>
+
+</header>
+
+<div class="container">
+
+<div class="card">
+
+<input id="cliente" placeholder="Nome do Cliente">
+
+<input id="telefone" placeholder="Telefone">
+
+<select id="area" onchange="carregarServicos()">
+
+<option value="">Selecionar Área</option>
+
+<option value="Refrigeração">Refrigeração</option>
+<option value="Elétrica">Elétrica</option>
+<option value="Hidráulica">Hidráulica</option>
+<option value="Drywall">Drywall</option>
+
+</select>
+
+<select id="servico"></select>
+
+<input id="valor" type="number" placeholder="Valor unitário R$">
+
+<input id="quantidade" type="number" value="1" placeholder="Quantidade">
+
+<button class="add" onclick="addServico()">
+Adicionar Serviço
+</button>
+
+</div>
+
+<div class="card">
+
+<div id="lista"></div>
+
+<div class="total" id="total">
+Total: R$ 0
+</div>
+
+<button class="whatsapp" onclick="enviarWhats()">
+Enviar Orçamento WhatsApp
+</button>
+
+<button class="pdf" onclick="gerarPDF()">
+Gerar PDF
+</button>
+
+</div>
+
+</div>
+
+<script>
+
+let tabela = {
+
+"Refrigeração":[
+"Instalação de ar condicionado",
+"Limpeza de ar condicionado",
+"Carga de gás",
+"Manutenção preventiva",
+"Troca de capacitor",
+"Troca de placa",
+"Correção de vazamento"
+],
+
+"Elétrica":[
+"Instalação de tomada",
+"Troca de disjuntor",
+"Montagem de QDC",
+"Instalação de lâmpada",
+"Instalação de chuveiro"
+],
+
+"Hidráulica":[
+"Troca de torneira",
+"Conserto de vazamento",
+"Instalação de caixa d'água",
+"Troca de registro",
+"Instalação de vaso sanitário"
+],
+
+"Drywall":[
+"Forro drywall",
+"Divisória drywall",
+"Reparo drywall",
+"Rebaixamento de teto"
+]
+
+}
+
+let servicos=[]
+
+function carregarServicos(){
+
+let area=document.getElementById("area").value
+let select=document.getElementById("servico")
+
+select.innerHTML=""
+
+tabela[area].forEach(s=>{
+
+let op=document.createElement("option")
+op.text=s
+select.add(op)
+
+})
+
+}
+
+function addServico(){
+
+let area=document.getElementById("area").value
+let servico=document.getElementById("servico").value
+let valor=parseFloat(document.getElementById("valor").value)
+let quantidade=parseInt(document.getElementById("quantidade").value)
+
+if(!valor){alert("Digite o valor");return}
+
+let subtotal=valor*quantidade
+
+servicos.push({area,servico,valor,quantidade,subtotal})
+
+render()
+
+document.getElementById("valor").value=""
+document.getElementById("quantidade").value="1"
+
+}
+
+function render(){
+
+let lista=document.getElementById("lista")
+
+lista.innerHTML=""
+
+let total=0
+
+servicos.forEach(s=>{
+
+total+=s.subtotal
+
+lista.innerHTML+=`
+
+<div class="servico">
+
+<b>${s.area}</b><br>
+
+${s.servico}<br>
+
+Quantidade: ${s.quantidade}<br>
+
+Valor unitário: R$ ${s.valor}<br>
+
+Subtotal: R$ ${s.subtotal}
+
+</div>
+
+`
+
+})
+
+document.getElementById("total").innerText="Total: R$ "+total
+
+}
+
+function enviarWhats(){
+
+let cliente=document.getElementById("cliente").value
+
+let texto="ORÇAMENTO - J I SERVIÇOS\n\nCliente: "+cliente+"\n\n"
+
+let total=0
+
+servicos.forEach(s=>{
+
+texto+=s.area+" - "+s.servico+
+" | Qtd:"+s.quantidade+
+" | R$"+s.subtotal+"\n"
+
+total+=s.subtotal
+
+})
+
+texto+="\nTOTAL: R$ "+total
+
+window.open("https://wa.me/?text="+encodeURIComponent(texto))
+
+}
+
+function gerarPDF(){
+
+const { jsPDF } = window.jspdf
+const doc=new jsPDF()
+
+let cliente=document.getElementById("cliente").value
+
+doc.setFillColor(11,61,145)
+doc.rect(0,0,210,30,"F")
+
+doc.setTextColor(255,255,255)
+doc.setFontSize(22)
+doc.text("J I SERVIÇOS",20,18)
+
+doc.setFontSize(11)
+doc.text("Refrigeração • Elétrica • Hidráulica • Drywall",20,25)
+
+doc.setTextColor(0,0,0)
+
+doc.setFontSize(14)
+doc.text("Cliente: "+cliente,20,45)
+
+let y=60
+let total=0
+
+servicos.forEach(s=>{
+
+doc.text(s.area+" - "+s.servico+" (Qtd:"+s.quantidade+")",20,y)
+doc.text("R$ "+s.subtotal,160,y)
+
+y+=10
+
+total+=s.subtotal
+
+})
+
+doc.line(20,y,190,y)
+
+y+=10
+
+doc.setFontSize(16)
+doc.text("TOTAL: R$ "+total,140,y)
+
+doc.save("orcamento-JI-servicos.pdf")
+
+}
+
+</script>
+
+</body>
+</html>
